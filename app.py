@@ -3,6 +3,13 @@ import logging
 app = Flask(__name__)
 app.secret_key = "luxora-secret"  
 
+logging.basicConfig(filename="access.log", level=logging.INFO,
+                    format="%(asctime)s %(message)s")
+
+def log_access(resource, allowed):
+    logging.info(f"user={session.get('username')} role={session.get('role')} "
+                 f"resource={resource} allowed={allowed}")
+
 
 
 users = [
@@ -49,9 +56,18 @@ def logout():
 
 @app.route("/orders/<int:order_id>")
 def view_order(order_id):
-    # VULNERABLE: no check of who owns the order
-       for o in orders:
+    # FIX 1: must be logged in
+    if "username" not in session:
+        return redirect("/login")
+
+    for o in orders:
         if o["id"] == order_id:
+            # FIX 2: a customer may only see their own orders
+            if session["role"] == "customer" and o["owner"] != session["username"]:
+                log_access(f"/orders/{order_id}", False)
+                abort(403)
+
+            log_access(f"/orders/{order_id}", True)
             return f"""
                 <h2>Order #{o["id"]}</h2>
                 <p>Customer: {o["owner"]}</p>
@@ -59,14 +75,22 @@ def view_order(order_id):
                 <p>Address: {o["address"]}</p>
                 <p>Phone: {o["phone"]}</p>
                 <a href='/'>Back</a>
-            """                                      
+            """
+    return "Order not found", 404
 
 
 @app.route("/admin")
 def admin_panel():
-    # VULNERABLE: only checks login, not role
+    # must be logged in
     if "username" not in session:
         return redirect("/login")
+
+    # FIX: only admins may open this page
+    if session["role"] != "admin":
+        log_access("/admin", False)
+        abort(403)
+
+    log_access("/admin", True)
 
     result = "<h2>Admin Panel - All Orders</h2>"
     for o in orders:

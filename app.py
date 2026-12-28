@@ -49,3 +49,31 @@ def login():
 def logout():
     session.clear()
     return redirect("/login")
+
+@app.route("/orders/<int:order_id>")
+def view_order(order_id):
+    # VULNERABLE: no check of who owns the order
+    for o in orders:
+        if o["id"] == ____:                          # ⬅ NEW
+            return f"""
+                <h2>Order #{o["id"]}</h2>
+                <p>Customer: {o[____]}</p>
+                <p>Product: {o["product"]}</p>
+                <p>Address: {o["address"]}</p>
+                <p>Phone: {o["phone"]}</p>
+                <a href='/'>Back</a>
+            """                                      # ⬆ NEW: boshllëku te "Customer"
+    return "Order not found", 404
+
+
+@app.route("/admin")
+def admin_panel():
+    # VULNERABLE: only checks login, not role
+    if "username" not in session:
+        return redirect("/login")
+
+    result = "<h2>Admin Panel - All Orders</h2>"
+    for o in orders:
+        result += f"<p>#{o['id']} - {o['owner']} - {o['product']} - {o['phone']}</p>"
+    result += "<a href='/'>Back</a>"
+    return result

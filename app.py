@@ -1,11 +1,9 @@
-from flask import Flask, request, session, redirect
-
+from flask import Flask, request, session, redirect, abort 
+import logging
 app = Flask(__name__)
-app.secret_key = "luxora-sekret"  
+app.secret_key = "luxora-secret"  
 
-@app.route("/")
-def hello_world():
-    return "<p>Paradise has a name</p>"
+
 
 users = [
     {"username": "Roel", "password": "ad123min", "role": "admin"},
@@ -28,11 +26,10 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
 
-        # Look for a user whose username and password match the form
         for u in users:
-            if u["username"] == ____ and u["password"] == ____:
+            if u["username"] == username and u["password"] == password:
                 session["username"] = u["username"]
-                session["role"] = ____
+                session["role"] = u["role"]
                 return redirect("/")
 
         return "Invalid credentials. <a href='/login'>Try again</a>"
@@ -53,17 +50,16 @@ def logout():
 @app.route("/orders/<int:order_id>")
 def view_order(order_id):
     # VULNERABLE: no check of who owns the order
-    for o in orders:
-        if o["id"] == ____:                          # ⬅ NEW
+       for o in orders:
+        if o["id"] == order_id:
             return f"""
                 <h2>Order #{o["id"]}</h2>
-                <p>Customer: {o[____]}</p>
+                <p>Customer: {o["owner"]}</p>
                 <p>Product: {o["product"]}</p>
                 <p>Address: {o["address"]}</p>
                 <p>Phone: {o["phone"]}</p>
                 <a href='/'>Back</a>
-            """                                      # ⬆ NEW: boshllëku te "Customer"
-    return "Order not found", 404
+            """                                      
 
 
 @app.route("/admin")

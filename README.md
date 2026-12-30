@@ -1,8 +1,5 @@
-# Luxora-fashion-
+ # LUXORA – Clothing and Accessories Store
 LUXORA – clothing and accessories store with role-based access control
-# LUXORA – Access Control Project
-
-# LUXORA – Clothing and Accessories Store
 
 ## 1. About the Project
 LUXORA is an online clothing and accessories store. Users can log in and view available products and their orders. The application has three roles: Admin, Employee and Customer. Each role has different permissions and access to different parts of the website.
@@ -40,29 +37,32 @@ In the naive version, Ana logged in as a customer, opened `/orders/1` and change
 Samuel logged in as an employee, opened `/admin` and could see all orders and customer phone numbers.
 This happened because the application only checked if the user was logged in, without checking who owned the order or what role the user had.
 
-![Ana opens Ben's order](screenshots/before/EMRI.png)
-![Samuel opens the admin page](screenshots/before/EMRI.png)
+![Ana opens Ben's order](screenshots/before/before_ana_order3.png)
+![Samuel opens the admin page](screenshots/before/before_samuel_admin.png)
 
 ## 6. Fix It: The Defense
 To protect the application, we use Role-Based Access Control (RBAC).
 Each user has a specific role, and the system checks that role before allowing access to different functions.
 This prevents Customers and Employees from accessing admin pages. Only the Admin can use administrative functions.
 
+The application now also checks who owns the order before showing it, so a customer can only view their own orders.
+When a user does not have permission, the server returns 403 Forbidden.
+Every access attempt is recorded in the file access.log.
 
-![Ana gets 403](screenshots/after/EMRI.png)
-![Samuel gets 403](screenshots/after/EMRI.png)
+![Ana can still open her own order](screenshots/after/after_ana_own_order.png)
+![Ana gets 403 on Ben's order](screenshots/after/after_ana_order3_403.png)
+![Samuel gets 403 on the admin page](screenshots/after/after_samuel_admin_403.png)
 
 ## 7. Tests
 We test the application to make sure that login and access permissions work correctly.
 
+- Ana opens her own order (`/orders/1`): expected result 200 (Allowed).
+- Ana tries to open Ben's order (`/orders/3`): expected result 403 (Forbidden).
+- Samuel tries to open `/admin`: expected result 403 (Forbidden).
+- Admin opens `/admin`: expected result 200 (Allowed).
 
-- Logging in with different user accounts.
-- Checking the Admin, Employee and Customer roles.
-- Trying to access admin pages as a Customer.
-- Trying to access admin pages as an Employee.
-- Checking that only the Admin can access admin functions.
-
-![4 tests passed]
+![All tests passed](screenshots/after/after_pytest.png)
 
 ## 8. Residual Risks
-Even with access control, some risks may still exist, such
+Even with access control, some risks may still exist, such as weak passwords, stolen accounts or other security problems.
+In the future, the application could be improved with stronger authentication and additional security features.

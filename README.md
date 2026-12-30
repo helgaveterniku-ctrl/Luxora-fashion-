@@ -7,9 +7,12 @@ LUXORA is an online clothing and accessories store. Users can log in and view av
 ## 2. How to Run It
 1. Download or clone the project.
 2. Create a virtual environment.
-3. Install Flask using `pip install flask`.
+3. Install the dependencies using `pip install -r requirements.txt`.
 4. Run the application using `flask --app app run --debug`.
 5. Open `http://127.0.0.1:5000` in your browser.
+6. Run the tests using `pytest -v`.
+
+Test accounts: Roel / ad123min (admin), Samuel / sam345 (employee), ana / ana09008 (customer), ben / 12we34 (customer).
 
 ## 3. Threat Model
 This section describes what needs to be protected in the application and who might try to access it without permission.
